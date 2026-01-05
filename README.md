@@ -4,7 +4,9 @@ Universal [OpenAV](https://github.com/Dartmouth-OpenAV) compatible microservice 
 
 Not affiliated with Extron.  SIS and Simple Instruction Set are copyrights of Extron.
 
-Work-in-progress
+Created and maintained by [Matthew Franklin](https://github.com/mefranklin6) at California State University, Chico.
+
+*This is still a work-in-progress Alpha release. Use with caution!*
 
 ## Features
 
@@ -16,7 +18,7 @@ Work-in-progress
 
 ### Supported device goals
 
-Initial release:
+Initial release goals:
 
 - IN 160X Series
 - IN 180X Series, specifically 1808 and 1804
