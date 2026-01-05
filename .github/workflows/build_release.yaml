@@ -9,4 +9,4 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: mefranklin6/dev-OpenAV-shared-workflows/.github/workflows/build_release.yaml@main
+    uses: Dartmouth-OpenAV/shared-workflows/.github/workflows/build_release.yaml@main
