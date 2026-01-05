@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mefranklin6/microservice-framework/framework" // TODO: Change after PR#5 to Dartmouth-OpenAV
+	"github.com/Dartmouth-OpenAV/microservice-framework/framework"
 )
 
 // Package-level variables

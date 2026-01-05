@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/mefranklin6/microservice-framework/framework" //TODO: Change after PR5
+	"github.com/Dartmouth-OpenAV/microservice-framework/framework"
 )
 
 func setFrameworkGlobals() {

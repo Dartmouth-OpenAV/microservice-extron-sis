@@ -10,13 +10,13 @@ ARG TARGETARCH=amd64
 ENV CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH}
 
 WORKDIR /go/src/microservice-framework
-RUN go mod init github.com/mefranklin6/microservice-framework \
+RUN go mod init github.com/Dartmouth-OpenAV/microservice-framework \
     && go mod tidy
 
 WORKDIR /go
 # Change the module path for each microservice
-RUN go mod init github.com/mefranklin6/microservice-extron-sis \
-    && go mod edit -replace github.com/mefranklin6/microservice-framework=./src/microservice-framework \
+RUN go mod init github.com/Dartmouth-OpenAV/microservice-extron-sis \
+    && go mod edit -replace github.com/Dartmouth-OpenAV/microservice-framework=./src/microservice-framework \
     && go mod tidy
 
 WORKDIR /go/src
