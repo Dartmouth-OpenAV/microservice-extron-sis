@@ -42,22 +42,22 @@ Future releases:
 
 1. Make a Docker Hub personal account if you don't already have one.
 
-2. Download a Docker runtime.  You may have to enable/install Windows Subsystem for Linux (WSL) first.
+2. Download a Docker runtime (Docker Engine).  You may have to enable/install Windows Subsystem for Linux (WSL) first.
 
     If you are only working on open-source projects, I recommend [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/). Please note that other uses of Docker Desktop may violate the free license!
 
     If you want to play it safe and/or want to run a full FOSS setup, I recommend [Rancher Desktop](https://rancherdesktop.io/) instead.
 
-2. Clone this repo into your IDE.  If using VSCode, allow it to download all the helpful Go features like the linter and allow it to run gofmt on save (default).
+3. Create a fork of this repo in your account and clone the fork into your IDE.  If using VSCode, allow it to download all the helpful Go features like the linter and allow it to run gofmt on save (default).
 
-3. In a terminal, from the filepath of the cloned repo, initialize the shared microservice-framework with
+4. In a terminal, from the filepath of the cloned repo, initialize the shared microservice-framework with
 
     ```pwsh
     git submodule sync --recursive
     git submodule update --init --recursive --depth 1
     ```
 
-4. When you're ready to run the container, execute the included helper script: `recompile.ps1`.  If you make any modifications to the code, just run the script again to make a new container.
+5. When you're ready to run the container, execute the included helper script: `recompile.ps1`.  If you make any modifications to the code, just run the script again to make a new container.
 
 ### Adding endpoints
 
