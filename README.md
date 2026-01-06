@@ -6,7 +6,7 @@ Not affiliated with Extron.  SIS and Simple Instruction Set are copyrights of Ex
 
 Created and maintained by [Matthew Franklin](https://github.com/mefranklin6) at California State University, Chico.
 
-*This is still a work-in-progress Alpha release. Use with caution!*
+*This is still a work-in-progress Alpha release. Some features like the multi-stage Docker build are experiments and may change without notice. Use with caution!!*
 
 ## Features
 
