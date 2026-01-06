@@ -1,35 +1,28 @@
+# syntax=docker/dockerfile:1
+
 FROM golang:latest AS builder
 
-COPY source /go/src
+ENV CGO_ENABLED=0
 
-ENV GOPATH=
+WORKDIR /work
+COPY source ./source
 
-ARG TARGETOS=linux
-ARG TARGETARCH=amd64
+# Initialize framework module
+WORKDIR /work/source/microservice-framework
+RUN go mod init github.com/Dartmouth-OpenAV/microservice-framework && go mod tidy
 
-ENV CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH}
-
-WORKDIR /go/src/microservice-framework
-RUN go mod init github.com/Dartmouth-OpenAV/microservice-framework \
-    && go mod tidy
-
-WORKDIR /go
-# Change the module path for each microservice
+# Initialize service module
+WORKDIR /work
 RUN go mod init github.com/Dartmouth-OpenAV/microservice-extron-sis \
-    && go mod edit -replace github.com/Dartmouth-OpenAV/microservice-framework=./src/microservice-framework \
-    && go mod tidy
-
-WORKDIR /go/src
-RUN go get -u \
-    && go build -o /go/bin/microservice
+    && go mod edit -replace github.com/Dartmouth-OpenAV/microservice-framework=./source/microservice-framework \
+    && go mod tidy \
+    && go build -o /out/microservice ./source
 
 
-FROM gcr.io/distroless/base:nonroot
+FROM gcr.io/distroless/static:nonroot
 
-COPY --from=builder /go/bin/microservice /microservice
+COPY --from=builder /out/microservice /microservice
 
 EXPOSE 80
-
 USER nonroot
-
 ENTRYPOINT ["/microservice"]
