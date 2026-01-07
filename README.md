@@ -18,7 +18,7 @@ Created and maintained by [Matthew Franklin](https://github.com/mefranklin6) at 
 
 ### Supported device goals
 
-Initial release goals:
+Initial release goals (not all are currently supported):
 
 - IN 160X Series
 - IN 180X Series, specifically 1808 and 1804

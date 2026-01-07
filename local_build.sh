@@ -1,4 +1,5 @@
 # Linux dev script that removes any old container and rebuilds a new one locally.
+# Use only for testing and development.
 
 # Pass in the name of the microservice
 MICROSERVICE_NAME=$1

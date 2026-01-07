@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
 
+# Experimental two-stage build
+
 FROM golang:latest AS builder
 
 ENV CGO_ENABLED=0
