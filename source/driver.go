@@ -1095,8 +1095,7 @@ func telnetLoginNegotiation(socketKey string) (success bool) {
 			// 1. Copyright message
 			// 2. Current date
 			// 3. Empty line.  Also sometimes expects a delay before first command
-			framework.AddToErrors(socketKey, function+" - k4j5d3m - unauthenticated login not implemented yet.  Please set a password.")
-			return true
+			framework.AddToErrors(socketKey, function+" - unauthenticated login not implemented yet.  Please set a password.")
 		}
 	}
 
