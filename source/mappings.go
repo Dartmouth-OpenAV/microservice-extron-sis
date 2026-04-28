@@ -1,5 +1,21 @@
 package main
 
+// enum-like convention for device categories
+type DeviceType string
+
+const (
+	deviceTypeAudioProcessor        DeviceType = "Audio Processor"
+	deviceTypeCollaborationSystems  DeviceType = "Collaboration Systems"
+	deviceTypeCollaborationSwitcher DeviceType = "Collaboration Switcher"
+	deviceTypeDistributionAmplifier DeviceType = "Distribution Amplifier"
+	deviceTypeMatrixSwitcher        DeviceType = "Matrix Switcher"
+	deviceTypePowerController       DeviceType = "Power Controller"
+	deviceTypeScaler                DeviceType = "Scaler"
+	deviceTypeStreamingMedia        DeviceType = "Streaming Media"
+	deviceTypeSwitcher              DeviceType = "Switcher"
+	deviceTypeUnknown               DeviceType = "unknown"
+)
+
 // Mappings //
 var errorResponsesMap = map[string]string{
 	"E01": "Invalid input number",
@@ -56,44 +72,44 @@ var publicSetCmdEndpoints = map[string]string{
 
 // OpenAV spec get endpoint names with mappings for different device types
 
-var internalGetCmdMap = map[string]map[string]string{
+var internalGetCmdMap = map[string]map[DeviceType]string{
 	"inputstatus": {
-		"Matrix Switcher":        "0LS\r",
-		"Scaler":                 "\x1B0LS\r",
-		"Distribution Amplifier": "\x1BLS\r",
-		"Switcher":               "\x1BLS\r",
+		deviceTypeMatrixSwitcher:        "0LS\r",
+		deviceTypeScaler:                "\x1B0LS\r",
+		deviceTypeDistributionAmplifier: "\x1BLS\r",
+		deviceTypeSwitcher:              "\x1BLS\r",
 	},
 	"videoroute": {
-		"Matrix Switcher": "%s%%\r", // arg1: output name
-		"Scaler":          "&\r",
-		"Switcher":        "!\r",
+		deviceTypeMatrixSwitcher: "%s%%\r", // arg1: output name
+		deviceTypeScaler:         "&\r",
+		deviceTypeSwitcher:       "!\r",
 	},
 	"audioandvideoroute": {
-		"Scaler": "!\r",
+		deviceTypeScaler: "!\r",
 	},
 	//"audioroute": {
-	//	"Matrix Switcher": "%s$\r", // arg1: output name
-	//	"Scaler":          "$\r",
+	//	DeviceTypeMatrixSwitcher: "%s$\r", // arg1: output name
+	//	DeviceTypeScaler:         "$\r",
 	//},
 	"audiomute": {
-		"Matrix Switcher": "%s*B\r",        // arg1: output name
-		"Scaler":          "\x1BD%sGRPM\r", // arg1: X48 group number
-		"Switcher":        "\x1BAFMT\r",
+		deviceTypeMatrixSwitcher: "%s*B\r",        // arg1: output name
+		deviceTypeScaler:         "\x1BD%sGRPM\r", // arg1: X48 group number
+		deviceTypeSwitcher:       "\x1BAFMT\r",
 	},
 	"videomute": {
-		"Matrix Switcher":        "\x1BVM\r",
-		"Scaler":                 "%s*B\r",
-		"Switcher":               "B\r",
-		"Distribution Amplifier": "B\r",
+		deviceTypeMatrixSwitcher:        "\x1BVM\r",
+		deviceTypeScaler:                "%s*B\r",
+		deviceTypeSwitcher:              "B\r",
+		deviceTypeDistributionAmplifier: "B\r",
 	},
 	"volume": {
-		"Scaler": "\x1BD%sGRPM\r", // arg1: x46 volume group number.  Does not work with 1804
+		deviceTypeScaler: "\x1BD%sGRPM\r", // arg1: x46 volume group number.  Does not work with 1804
 	},
 	"matrixmute": {
-		"Audio Processor": "\x1BM%sAU\r", // arg1: Object ID Number (mixpoint)
+		deviceTypeAudioProcessor: "\x1BM%sAU\r", // arg1: Object ID Number (mixpoint)
 	},
 	"matrixvolume": {
-		"Audio Processor": "\x1BG%sAU\r", // arg1: Object ID Number (mixpoint)
+		deviceTypeAudioProcessor: "\x1BG%sAU\r", // arg1: Object ID Number (mixpoint)
 	},
 
 	//"viewvideoinput":          "&\r",       // non-matrix
@@ -110,41 +126,41 @@ var internalGetCmdMap = map[string]map[string]string{
 }
 
 // TODO
-var internalSetCmdMap = map[string]map[string]string{
+var internalSetCmdMap = map[string]map[DeviceType]string{
 	"videoroute": {
-		"Matrix Switcher": "%s*%s%%\r", // arg1: input name | arg2: output name
-		"Scaler":          "%s&\r",     // FIXME: 1808 is different | arg1: input name
+		deviceTypeMatrixSwitcher: "%s*%s%%\r", // arg1: input name | arg2: output name
+		deviceTypeScaler:         "%s&\r",     // FIXME: 1808 is different | arg1: input name
 	},
 	"audioandvideoroute": {
-		"Matrix Switcher": "%s*%s!\r", // arg1: input name | arg2: output name
-		"Scaler":          "%s!\r",    // FIXME: 1808 is different | arg1: input name
-		"Switcher":        "%s!\r",    // arg1: input name
+		deviceTypeMatrixSwitcher: "%s*%s!\r", // arg1: input name | arg2: output name
+		deviceTypeScaler:         "%s!\r",    // FIXME: 1808 is different | arg1: input name
+		deviceTypeSwitcher:       "%s!\r",    // arg1: input name
 	},
 	"videomute": {
-		"Matrix Switcher":        "%s*%sB\r", // arg1: output name
-		"Scaler":                 "%s*%sB\r", // arg1: output name
-		"Switcher":               "%sB\r",
-		"Distribution Amplifier": "%s*%sB\r",
+		deviceTypeMatrixSwitcher:        "%s*%sB\r", // arg1: output name
+		deviceTypeScaler:                "%s*%sB\r", // arg1: output name
+		deviceTypeSwitcher:              "%sB\r",
+		deviceTypeDistributionAmplifier: "%s*%sB\r",
 	},
 	"videosyncmute": {
-		"Matrix Switcher":        "%s*2B\r", // arg1: output name
-		"Scaler":                 "%s*2B\r",
-		"Switcher":               "2B\r",
-		"Distribution Amplifier": "%s*2B\r",
+		deviceTypeMatrixSwitcher:        "%s*2B\r", // arg1: output name
+		deviceTypeScaler:                "%s*2B\r",
+		deviceTypeSwitcher:              "2B\r",
+		deviceTypeDistributionAmplifier: "%s*2B\r",
 	},
 	"audiomute": {
-		"Switcher":               "\x1B%sAFMT\r",     // arg1: mute state (1,0)
-		"Scaler":                 "\x1BD%s*%sGRPM\r", // arg1: X48 mute group number, arg2 mute state (1,0)
-		"Distribution Amplifier": "\x1B%s*%sAFMT\r",  // arg1: output name, arg2: mute state (1,0)
+		deviceTypeSwitcher:              "\x1B%sAFMT\r",     // arg1: mute state (1,0)
+		deviceTypeScaler:                "\x1BD%s*%sGRPM\r", // arg1: X48 mute group number, arg2 mute state (1,0)
+		deviceTypeDistributionAmplifier: "\x1B%s*%sAFMT\r",  // arg1: output name, arg2: mute state (1,0)
 	},
 	"volume": {
-		"Scaler": "\x1BD%s*%sGRPM\r", // arg1: x46 volume group number, arg2: x47 value (-1000 to 12)
+		deviceTypeScaler: "\x1BD%s*%sGRPM\r", // arg1: x46 volume group number, arg2: x47 value (-1000 to 12)
 	},
 	"matrixmute": {
-		"Audio Processor": "\x1BM%s*%sAU\r", // arg1: Object ID Number, arg2: mute (1) or unmute (0)
+		deviceTypeAudioProcessor: "\x1BM%s*%sAU\r", // arg1: Object ID Number, arg2: mute (1) or unmute (0)
 	},
 	"matrixvolume": {
-		"Audio Processor": "\x1BG%s*%sAU\r", // arg1: Object ID Number, arg2: level in tenths of decibels (-1000 to 120)
+		deviceTypeAudioProcessor: "\x1BG%s*%sAU\r", // arg1: Object ID Number, arg2: level in tenths of decibels (-1000 to 120)
 	},
 
 	//"globalvideomute":        "1*B\r",

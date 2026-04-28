@@ -13,7 +13,7 @@ import (
 )
 
 // Package-level variables
-var deviceTypes = make(map[string]string)              // socketKey -> deviceType
+var deviceTypes = make(map[string]DeviceType)          // socketKey -> deviceType
 var deviceModels = make(map[string]string)             // socketKey -> modeldescription
 var keepAlivePollRoutines = make(map[string]chan bool) // socketKey -> stop channel
 var keepAlivePollRoutinesMutex sync.Mutex
@@ -105,7 +105,7 @@ func getAudioAndVideoRouteDo(socketKey string, endpoint string, output string, _
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
 	}
-	if deviceType != "Matrix Switcher" {
+	if deviceType != deviceTypeMatrixSwitcher {
 		output = ""
 	}
 
@@ -315,7 +315,7 @@ func getVideoMuteDo(socketKey string, endpoint string, output string, _ string, 
 	}
 
 	// Distribution Amplifier
-	if deviceType == "Distribution Amplifier" {
+	if deviceType == deviceTypeDistributionAmplifier {
 
 		// assuming Extron will not make an odd number of outputs without a loop through
 		hasLoopThrough := false
@@ -667,7 +667,7 @@ func setVideoRouteDo(socketKey string, endpoint string, output string, input str
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
 	}
-	if deviceType != "Matrix Switcher" {
+	if deviceType != deviceTypeMatrixSwitcher {
 		output = ""
 	}
 
@@ -705,7 +705,7 @@ func setAudioAndVideoRoute(socketKey string, endpoint string, output string, inp
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
 	}
-	if deviceType != "Matrix Switcher" {
+	if deviceType != deviceTypeMatrixSwitcher {
 		output = ""
 	}
 
@@ -1192,7 +1192,7 @@ func formatCommand(command string, arg1 string, arg2 string, arg3 string) string
 }
 
 // Internal: returns the device type from a package-level cache or queries the device.
-func findDeviceType(socketKey string) (string, error) {
+func findDeviceType(socketKey string) (DeviceType, error) {
 	function := "findDeviceType"
 
 	if deviceType, exists := deviceTypes[socketKey]; exists {
@@ -1216,49 +1216,49 @@ func findDeviceType(socketKey string) (string, error) {
 	return deviceType, err
 }
 
-func categorizeDeviceType(socketKey string, modelDescriptionResp string) string {
+func categorizeDeviceType(socketKey string, modelDescriptionResp string) DeviceType {
 	function := "categorizeDeviceType"
 
-	deviceType := "unknown"
+	deviceType := deviceTypeUnknown
 
 	resp := strings.ToLower(modelDescriptionResp)
 
 	// TODO: commented out items and any additional device types
 	switch {
 	case strings.Contains(resp, "dmp") || strings.Contains(resp, "digital audio"):
-		deviceType = "Audio Processor"
+		deviceType = deviceTypeAudioProcessor
 
 	case strings.Contains(resp, "presentation system"):
-		deviceType = "Collaboration Systems" //ex: ShareLink. Note: SSH only
+		deviceType = deviceTypeCollaborationSystems //ex: ShareLink. Note: SSH only
 
 	case (strings.Contains(resp, "matrix") && !strings.Contains(resp, "audio")) || strings.Contains(resp, "xtp"):
-		deviceType = "Matrix Switcher"
+		deviceType = deviceTypeMatrixSwitcher
 
 	case strings.Contains(resp, "scaling presentation switcher"):
-		deviceType = "Scaler" // IN 16xx series
+		deviceType = deviceTypeScaler // IN 16xx series
 
 	case strings.Contains(resp, "seamless presentation switcher"):
-		deviceType = "Scaler" // IN 18xx series (ex: 1804)
+		deviceType = deviceTypeScaler // IN 18xx series (ex: 1804)
 
 	case strings.Contains(resp, "seamless scaling switcher"):
-		deviceType = "Scaler" // IN 18xx series (ex: 1808)
+		deviceType = deviceTypeScaler // IN 18xx series (ex: 1808)
 
 	case resp == "streaming media processor":
-		deviceType = "Streaming Media" // ex: SMP3xx
+		deviceType = deviceTypeStreamingMedia // ex: SMP3xx
 
 	case resp == "collaboration switcher":
-		deviceType = "Collaboration Switcher" //ex: UCS 303.
+		deviceType = deviceTypeCollaborationSwitcher //ex: UCS 303.
 
 	case strings.Contains(resp, "switcher") && !strings.Contains(resp, "scaling") && !strings.Contains(resp, "matrix") && !strings.Contains(resp, "scaler"):
-		deviceType = "Switcher" // non-scaling switchers, often older or low-end models
+		deviceType = deviceTypeSwitcher // non-scaling switchers, often older or low-end models
 
 	case strings.Contains(resp, "distribution amplifier"):
-		deviceType = "Distribution Amplifier"
+		deviceType = deviceTypeDistributionAmplifier
 
 	case strings.Contains(resp, "110v ac"):
-		deviceType = "Power Controller"
+		deviceType = deviceTypePowerController
 	default:
-		deviceType = "unknown"
+		deviceType = deviceTypeUnknown
 	}
 
 	deviceTypes[socketKey] = deviceType
@@ -1375,7 +1375,7 @@ func deviceTypeDependantCommand(socketKey string, endpoint string, method string
 		return errMsg, errors.New(errMsg)
 	}
 
-	var cmdMap map[string]map[string]string
+	var cmdMap map[string]map[DeviceType]string
 	if method == "GET" {
 		cmdMap = internalGetCmdMap
 	} else if method == "SET" {
