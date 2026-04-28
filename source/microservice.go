@@ -29,13 +29,15 @@ func setFrameworkGlobals() {
 // Package-level tunables
 var keepAlivePollingInterval = 60 * time.Second // default : 60 seconds
 var keepAliveCmd = "Q\r"                        // default : "Q\r" (firmware version)
-var maintenancePeriod = struct {                // lets the connection drop during this period, daily
-	Start time.Time
-	End   time.Time
-}{
-	Start: time.Date(0, 1, 1, 2, 0, 0, 0, time.UTC), // 2:00 AM
-	End:   time.Date(0, 1, 1, 3, 0, 0, 0, time.UTC), // 3:00 AM
-}
+
+// TOOD: implement maintnance period
+// var maintenancePeriod = struct {                // lets the connection drop during this period, daily
+// 	Start time.Time
+// 	End   time.Time
+// }{
+// 	Start: time.Date(0, 1, 1, 2, 0, 0, 0, time.UTC), // 2:00 AM
+// 	End:   time.Date(0, 1, 1, 3, 0, 0, 0, time.UTC), // 3:00 AM
+// }
 
 // Every microservice using this golang microservice framework needs to provide this function to invoke functions to do sets.
 // socketKey is the network connection for the framework to use to communicate with the device.
