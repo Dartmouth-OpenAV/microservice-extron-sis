@@ -17,20 +17,16 @@ jobs:
         with:
           go-version: "stable"
 
-      - name: Initialize framework module
-        working-directory: source/microservice-framework
+      - name: Initialize modules and run unit tests
         run: |
+          cd source/microservice-framework
           go mod init github.com/Dartmouth-OpenAV/microservice-framework
           go mod tidy
-
-      - name: Initialize service module
-        run: |
+          cd ../..
           go mod init github.com/Dartmouth-OpenAV/microservice-extron-sis
           go mod edit -replace github.com/Dartmouth-OpenAV/microservice-framework=./source/microservice-framework
           go mod tidy
-
-      - name: Run unit tests
-        run: go test ./source/ -v -count=1
+          go test ./source/ -v -count=1
 
   call-builder-workflow:
     needs: test
