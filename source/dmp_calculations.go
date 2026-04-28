@@ -127,7 +127,7 @@ func dmpCalc(table TableKey, row int, col int) (string, error) {
 	// convert back to string
 	strResult := strconv.Itoa(intResult)
 	if strResult == "" {
-		return "", fmt.Errorf("input %s, output %s not supported", row, col)
+		return "", fmt.Errorf("input %d, output %d not supported", row, col)
 	}
 	return strResult, nil
 }
