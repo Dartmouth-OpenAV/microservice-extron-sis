@@ -1063,12 +1063,12 @@ func telnetLoginNegotiation(socketKey string) (success bool) {
 		// Needed because not every device has a command to return model name, but they present it here
 		if !modelNameFound {
 			commas := strings.Count(negotiationResp, ",")
-			if commas == 4 { // copywright, company, model name, firmware, part number
+			if commas == 4 { // copyright, company, model name, firmware, part number
 				modelName := strings.TrimSpace(strings.Split(negotiationResp, ",")[2])
 				framework.Log(function + "- Model name: " + modelName)
 				deviceModels[socketKey] = modelName
 				modelNameFound = true
-			} else if commas != 1 || commas != 0 { // unexpected response (date line contains 1 comma)
+			} else if commas > 1 && commas != 4 { // unexpected response (date line contains 1 comma)
 				framework.AddToErrors(socketKey, function+" - Help! does this line contain the model name? "+negotiationResp)
 			}
 		}
@@ -1115,7 +1115,7 @@ func ensureActiveConnection(socketKey string) error {
 		if protocol != "ssh" {
 			negotiation := telnetLoginNegotiation(socketKey)
 			if negotiation == false {
-				errMsg := fmt.Sprintf(function + " - h3boid - error logging in")
+				errMsg := function + " - error logging in"
 				framework.AddToErrors(socketKey, errMsg)
 				return errors.New(errMsg)
 			}
@@ -1488,7 +1488,7 @@ func sendBasicCommand(socketKey string, cmdString string) (string, error) {
 			maxRetries--
 			time.Sleep(1 * time.Second)
 			if maxRetries == 0 {
-				errMsg := fmt.Sprintf(function + " - f839dk4 - max retries reached")
+				errMsg := function + " - max retries reached"
 				framework.AddToErrors(socketKey, errMsg)
 			}
 		} else { // Succeeded
@@ -1515,7 +1515,7 @@ func sendBasicCommandDo(socketKey string, cmdString string) (string, error) {
 
 	sent := framework.WriteLineToSocket(socketKey, cmdString)
 	if sent != true {
-		errMsg := fmt.Sprintf(function + " - i5kcfoe - error sending command")
+		errMsg := function + " - error sending command"
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
 	}
