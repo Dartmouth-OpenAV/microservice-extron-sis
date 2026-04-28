@@ -144,11 +144,12 @@ func getInputStatusDo(socketKey string, endpoint string, input string, _ string,
 	// handle Distribution Amplifier (one input only)
 	if strings.Count(resp, "*") == 1 && len(resp) >= 2 && string(resp[1]) == "*" && (string(resp[0]) == "1" || string(resp[0]) == "0") {
 		input := string(resp[0])
-		if input == "1" {
+		switch input {
+		case "1":
 			return `"true"`, nil
-		} else if input == "0" {
+		case "0":
 			return `"false"`, nil
-		} else {
+		default:
 			errMsg := function + " - invalid response for DA input status: " + resp
 			disconnectAfterBadData(socketKey, function)
 			return errMsg, errors.New(errMsg)
@@ -269,13 +270,14 @@ func getVideoMuteDo(socketKey string, endpoint string, output string, _ string, 
 	// Simple device, only one character reply
 	// Could be IN 16xx or a switcher
 	if len(resp) == 1 {
-		if resp == "0" {
+		switch resp {
+		case "0":
 			return `"false"`, nil
-		} else if resp == "1" {
+		case "1":
 			return `"true"`, nil
-		} else if resp == "2" { // sync mute
+		case "2": // sync mute
 			return `"true"`, nil
-		} else {
+		default:
 			errMsg := function + " - invalid one character response for video mute: " + resp
 			disconnectAfterBadData(socketKey, function)
 			framework.AddToErrors(socketKey, errMsg)
@@ -493,11 +495,12 @@ func getMatrixMuteDo(socketKey string, endpoint string, input string, output str
 		return errMsg, errors.New(errMsg)
 	}
 	resp = strings.ReplaceAll(resp, `"`, ``)
-	if resp == "1" {
+	switch resp {
+	case "1":
 		return `"true"`, nil
-	} else if resp == "0" {
+	case "0":
 		return `"false"`, nil
-	} else {
+	default:
 		errMsg := function + " - invalid response for matrix mute: " + resp
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
@@ -927,7 +930,7 @@ func newTransformVolume(percent string) (string, error) {
 	percent = strings.TrimSpace(strings.Trim(percent, `"`))
 	percentInt, err := strconv.Atoi(percent)
 	if err != nil {
-		return "", errors.New(fmt.Sprintf("%s - error converting percent to int: %v", function, err))
+		return "", fmt.Errorf("%s - error converting percent to int: %v", function, err)
 	}
 	if percentInt < 0 {
 		percentInt = 0
@@ -968,7 +971,7 @@ func newUnTransformVolume(tenthsDb string) (string, error) {
 	tenthsDb = strings.TrimSpace(strings.Trim(tenthsDb, `"`))
 	tenthsDbInt, err := strconv.Atoi(tenthsDb)
 	if err != nil {
-		return "", errors.New(fmt.Sprintf("%s - error converting tenths dB to int: %v", function, err))
+		return "", fmt.Errorf("%s - error converting tenths dB to int: %v", function, err)
 	}
 	minTenthsDb := -1000.0
 	maxTenthsDb := 120.0
@@ -1020,12 +1023,13 @@ func stringIntToStringBool(socketKey string, input string) (string, error) {
 	result := ""
 	errMsg := ""
 
-	if input == "1" {
+	switch input {
+	case "1":
 		result = `"true"`
-	} else if input == "0" {
+	case "0":
 		result = `"false"`
-	} else {
-		errMsg = function + " - can't cast to 'True' or 'False': " + input
+	default:
+		errMsg = function + " - " + socketKey + " - can't cast to 'True' or 'False': " + input
 		return "", errors.New(errMsg)
 	}
 
@@ -1135,7 +1139,7 @@ func formatDeviceErrMessage(socketKey string, resp string) string {
 
 	// make sure to always include "error" in the response if there's an error
 	if errorMessage, exists := errorResponsesMap[resp]; exists { // known error
-		errMsg := fmt.Sprintf("%s - I9WuD - device returned error: %s: %s", function, resp, errorMessage)
+		errMsg := fmt.Sprintf("%s - %s - device returned error: %s: %s", function, socketKey, resp, errorMessage)
 		return errMsg
 	} else if strings.HasPrefix(resp, "E") && len(resp) == 3 { // unknown error
 		errMsg := function + " - Gnlz6 - Device returned unknown error code: " + resp
@@ -1376,11 +1380,12 @@ func deviceTypeDependantCommand(socketKey string, endpoint string, method string
 	}
 
 	var cmdMap map[string]map[DeviceType]string
-	if method == "GET" {
+	switch method {
+	case "GET":
 		cmdMap = internalGetCmdMap
-	} else if method == "SET" {
+	case "SET":
 		cmdMap = internalSetCmdMap
-	} else {
+	default:
 		errMsg := fmt.Sprintf(function+" - invalid method: %s", method)
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
