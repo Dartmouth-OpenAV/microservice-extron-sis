@@ -2,10 +2,38 @@ name: Build Latest from Shared Workflow
 
 on:
   push:
-    branches: ["main"]
+    branches: [ "main" ]
 
 jobs:
+  test:
+    name: Run Go Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+
+      - name: Initialize framework module
+        working-directory: source/microservice-framework
+        run: |
+          go mod init github.com/Dartmouth-OpenAV/microservice-framework
+          go mod tidy
+
+      - name: Initialize service module
+        run: |
+          go mod init github.com/Dartmouth-OpenAV/microservice-extron-sis
+          go mod edit -replace github.com/Dartmouth-OpenAV/microservice-framework=./source/microservice-framework
+          go mod tidy
+
+      - name: Run unit tests
+        run: go test ./source/ -v -count=1
+
   call-builder-workflow:
+    needs: test
     permissions:
       contents: read
       packages: write
