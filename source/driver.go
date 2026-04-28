@@ -1386,15 +1386,19 @@ func deviceTypeDependantCommand(socketKey string, endpoint string, method string
 		return errMsg, errors.New(errMsg)
 	}
 
-	cmdTemplate := cmdMap[endpoint][deviceType]
-	cmdString := ""
-	cmdString = formatCommand(cmdTemplate, arg1, arg2, arg3)
-
-	if cmdString == "" {
-		errMsg := fmt.Sprintf(function+" - no command found for device type: %s", deviceType)
+	endpointCmds, endpointOk := cmdMap[endpoint]
+	if !endpointOk {
+		errMsg := fmt.Sprintf(function+" - no command map found for endpoint: %s", endpoint)
 		framework.AddToErrors(socketKey, errMsg)
 		return errMsg, errors.New(errMsg)
 	}
+	cmdTemplate, deviceTypeOk := endpointCmds[deviceType]
+	if !deviceTypeOk || cmdTemplate == "" {
+		errMsg := fmt.Sprintf(function+" - endpoint '%s' is not supported for device type: %s", endpoint, deviceType)
+		framework.AddToErrors(socketKey, errMsg)
+		return errMsg, errors.New(errMsg)
+	}
+	cmdString := formatCommand(cmdTemplate, arg1, arg2, arg3)
 	resp, err := sendBasicCommand(socketKey, cmdString)
 	if err != nil {
 		errMsg := fmt.Sprintf(function+" - error getting endpoint: %s: %s", endpoint, err.Error())
