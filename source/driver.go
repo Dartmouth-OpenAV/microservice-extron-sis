@@ -347,9 +347,10 @@ func getVideoMuteDo(socketKey string, endpoint string, output string, _ string, 
 		}
 
 		// Drop the first character (loop through)
-		if len(resp) > 0 {
+		if len(resp) > 0 && hasLoopThrough {
 			resp = resp[1:]
 		}
+
 		outputInt, err := strconv.Atoi(output)
 		if err != nil {
 			errMsg := function + " - invalid output number: " + output
