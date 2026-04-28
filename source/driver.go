@@ -1021,9 +1021,9 @@ func stringIntToStringBool(socketKey string, input string) (string, error) {
 	errMsg := ""
 
 	if input == "1" {
-		result = "true"
+		result = `"true"`
 	} else if input == "0" {
-		result = "false"
+		result = `"false"`
 	} else {
 		errMsg = function + " - can't cast to 'True' or 'False': " + input
 		return "", errors.New(errMsg)
@@ -1144,12 +1144,23 @@ func formatDeviceErrMessage(socketKey string, resp string) string {
 	return ""
 }
 
+// Call upon device disconnect to remove values from device cache
+func invalidateDeviceCache(socketKey string) {
+	// function := "invalidateDeviceCache"
+
+	delete(deviceTypes, socketKey)
+	delete(deviceModels, socketKey)
+}
+
 // Closes the socket connection and logs the reason.
 // In testing I found that sending garbage commands messes up the socket read order,
 // so we treat bad data as a desync in order to start fresh.
 func disconnectAfterBadData(socketKey string, callingFuncName string) {
 	function := "disconnectAfterBadData"
+
 	framework.CloseSocketConnection(socketKey)
+	invalidateDeviceCache(socketKey)
+
 	framework.Log(function + " - Disconnecting: " + socketKey + "after getting bad data in: " + callingFuncName)
 }
 
@@ -1495,7 +1506,7 @@ func sendBasicCommandDo(socketKey string, cmdString string) (string, error) {
 	err := ensureActiveConnection(socketKey)
 	if err != nil {
 		framework.AddToErrors(socketKey, err.Error())
-		return "", err
+		return `"unknown"`, err
 	}
 
 	sent := framework.WriteLineToSocket(socketKey, cmdString)
