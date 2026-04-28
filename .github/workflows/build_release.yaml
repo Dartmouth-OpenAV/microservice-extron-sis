@@ -21,7 +21,7 @@ jobs:
         run: |
           cd source/microservice-framework
           go mod init github.com/Dartmouth-OpenAV/microservice-framework
-          go mod tidy
+
           cd ../..
           go mod init github.com/Dartmouth-OpenAV/microservice-extron-sis
           go mod edit -replace github.com/Dartmouth-OpenAV/microservice-framework=./source/microservice-framework
